@@ -1,0 +1,7 @@
+{
+    "name": "play-github-action",
+    "version": "1.0.0",
+    "private": false,
+    "description": "GitHub Action to trigger a Leapwork Play runlist",
+    "license": "MIT"
+  }
