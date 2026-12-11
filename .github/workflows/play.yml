@@ -1,0 +1,23 @@
+name: Run Leapwork tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  trigger-play:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Trigger runlist
+        uses: ./
+        id: play
+        with:
+          trigger-url: ${{ vars.PLAY_TRIGGER_URL }}
+          trigger-secret: ${{ secrets.PLAY_TRIGGER_SECRET }}
+
+      - name: Show run details
+        run: |
+          echo "Run ID: ${{ steps.play.outputs.run-id }}"
+          echo "Runlist: ${{ steps.play.outputs.runlist-name }}"
