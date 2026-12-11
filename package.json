@@ -9,14 +9,18 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "ncc build src/index.js -o dist",
-    "test": "node --test"
+    "build": "ncc build src/index.ts -o dist",
+    "test": "tsc --noEmit && node --import tsx --test test/trigger.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@actions/core": "^1.11.1"
   },
   "devDependencies": {
-    "@vercel/ncc": "^0.38.4"
+    "@types/node": "^20.17.10",
+    "@vercel/ncc": "^0.38.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
   },
   "overrides": {
     "undici": "6.29.2",

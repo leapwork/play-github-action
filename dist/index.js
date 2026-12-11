@@ -31746,167 +31746,197 @@ module.exports = {
 
 /***/ }),
 
-/***/ 5105:
-/***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
+/***/ 9407:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
-const core = __nccwpck_require__(7484);
-const { triggerRunlist } = __nccwpck_require__(1981);
+"use strict";
 
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.run = run;
+const core = __importStar(__nccwpck_require__(7484));
+const trigger_1 = __nccwpck_require__(2523);
 function asOutput(value) {
-  if (value === undefined || value === null) {
-    return '';
-  }
-  return String(value);
+    if (value === undefined || value === null) {
+        return '';
+    }
+    return String(value);
 }
-
 async function run() {
-  try {
-    const triggerUrl = core.getInput('trigger-url', { required: true });
-    const triggerSecret = core.getInput('trigger-secret', { required: true });
-    core.setSecret(triggerSecret);
-
-    const body = await triggerRunlist(triggerUrl, triggerSecret);
-
-    const runId = asOutput(body.runId);
-    const runlistName = asOutput(body.ownerAssetName);
-
-    core.setOutput('run-id', runId);
-    core.setOutput('run-log-id', asOutput(body.triggerRunLogId));
-    core.setOutput('runlist-name', runlistName);
-    core.setOutput('response', JSON.stringify(body));
-
-    core.info(`Triggered runlist "${runlistName}" (run ID: ${runId}).`);
-  } catch (error) {
-    const message = error && error.message ? error.message : 'Leapwork trigger failed.';
-    core.setFailed(message);
-  }
+    try {
+        const triggerUrl = core.getInput('trigger-url', { required: true });
+        const triggerSecret = core.getInput('trigger-secret', { required: true });
+        core.setSecret(triggerSecret);
+        const body = await (0, trigger_1.triggerRunlist)(triggerUrl, triggerSecret);
+        const runId = asOutput(body.runId);
+        const runlistName = asOutput(body.ownerAssetName);
+        core.setOutput('run-id', runId);
+        core.setOutput('run-log-id', asOutput(body.triggerRunLogId));
+        core.setOutput('runlist-name', runlistName);
+        core.setOutput('response', JSON.stringify(body));
+        core.info(`Triggered runlist "${runlistName}" (run ID: ${runId}).`);
+    }
+    catch (error) {
+        const message = error instanceof Error && error.message
+            ? error.message
+            : 'Leapwork trigger failed.';
+        core.setFailed(message);
+    }
 }
-
-run();
-
-module.exports = {
-  run,
-};
+void run();
 
 
 /***/ }),
 
-/***/ 1981:
-/***/ ((module) => {
+/***/ 2523:
+/***/ ((__unused_webpack_module, exports) => {
 
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.REQUEST_TIMEOUT_MS = void 0;
+exports.redact = redact;
+exports.validateTriggerUrl = validateTriggerUrl;
+exports.triggerRunlist = triggerRunlist;
 const REQUEST_TIMEOUT_MS = 30_000;
+exports.REQUEST_TIMEOUT_MS = REQUEST_TIMEOUT_MS;
 const MAX_ERROR_BODY_LENGTH = 500;
-
 function redact(text, secret) {
-  const value = text == null ? '' : String(text);
-  if (!secret) {
-    return value;
-  }
-  return value.split(secret).join('***');
+    const value = text == null ? '' : String(text);
+    if (!secret) {
+        return value;
+    }
+    return value.split(secret).join('***');
 }
-
 function excerpt(text) {
-  if (!text) {
-    return '';
-  }
-  if (text.length <= MAX_ERROR_BODY_LENGTH) {
-    return text;
-  }
-  return `${text.slice(0, MAX_ERROR_BODY_LENGTH)}...`;
+    if (!text) {
+        return '';
+    }
+    if (text.length <= MAX_ERROR_BODY_LENGTH) {
+        return text;
+    }
+    return `${text.slice(0, MAX_ERROR_BODY_LENGTH)}...`;
 }
-
 function validateTriggerUrl(triggerUrl) {
-  if (typeof triggerUrl !== 'string' || triggerUrl.trim() === '') {
-    throw new Error('trigger-url is required.');
-  }
-
-  let parsed;
-  try {
-    parsed = new URL(triggerUrl);
-  } catch {
-    throw new Error('trigger-url is not a valid URL.');
-  }
-
-  if (parsed.protocol !== 'https:') {
-    throw new Error('trigger-url must use HTTPS.');
-  }
-
-  return parsed.href;
+    if (typeof triggerUrl !== 'string' || triggerUrl.trim() === '') {
+        throw new Error('trigger-url is required.');
+    }
+    let parsed;
+    try {
+        parsed = new URL(triggerUrl);
+    }
+    catch {
+        throw new Error('trigger-url is not a valid URL.');
+    }
+    if (parsed.protocol !== 'https:') {
+        throw new Error('trigger-url must use HTTPS.');
+    }
+    return parsed.href;
 }
-
 function isTimeoutError(error) {
-  return Boolean(error) && (error.name === 'TimeoutError' || error.name === 'AbortError');
+    if (typeof error !== 'object' || error === null || !('name' in error)) {
+        return false;
+    }
+    return error.name === 'TimeoutError' || error.name === 'AbortError';
 }
-
+function errorText(error, fallback) {
+    if (error instanceof Error && error.message) {
+        return error.message;
+    }
+    return fallback;
+}
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 /**
  * POST to a Leapwork Play trigger URL. No request body is sent.
  * fetchImpl is injectable so tests never call a real endpoint.
  */
 async function triggerRunlist(triggerUrl, triggerSecret, options = {}) {
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
-  const url = validateTriggerUrl(triggerUrl);
-
-  if (typeof triggerSecret !== 'string' || triggerSecret.length === 0) {
-    throw new Error('trigger-secret is required.');
-  }
-
-  let response;
-  try {
-    response = await fetchImpl(url, {
-      method: 'POST',
-      headers: {
-        'x-trigger-secret': triggerSecret,
-      },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    if (isTimeoutError(error)) {
-      throw new Error(`Leapwork trigger request timed out after ${timeoutMs / 1000} seconds.`);
+    const fetchImpl = options.fetchImpl ?? globalThis.fetch;
+    const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
+    const url = validateTriggerUrl(triggerUrl);
+    if (typeof triggerSecret !== 'string' || triggerSecret.length === 0) {
+        throw new Error('trigger-secret is required.');
     }
-    const detail = redact(error && error.message ? error.message : 'Unknown network error', triggerSecret);
-    throw new Error(`Failed to reach the Leapwork trigger URL: ${detail}`);
-  }
-
-  let rawBody = '';
-  try {
-    rawBody = await response.text();
-  } catch (error) {
-    const detail = redact(error && error.message ? error.message : 'could not read the response body', triggerSecret);
-    throw new Error(`Leapwork trigger response could not be read: ${detail}`);
-  }
-
-  const safeExcerpt = excerpt(redact(rawBody, triggerSecret));
-
-  if (!response.ok) {
-    const detail = safeExcerpt ? ` Response: ${safeExcerpt}` : '';
-    throw new Error(`Leapwork trigger failed with HTTP ${response.status}.${detail}`);
-  }
-
-  let body;
-  try {
-    body = JSON.parse(rawBody);
-  } catch {
-    const detail = safeExcerpt ? ` Response: ${safeExcerpt}` : '';
-    throw new Error(`Leapwork trigger returned invalid JSON.${detail}`);
-  }
-
-  if (!body || typeof body !== 'object' || Array.isArray(body) || body.status !== 'success') {
-    const apiMessage = body && typeof body === 'object' && !Array.isArray(body) && typeof body.message === 'string'
-      ? redact(body.message, triggerSecret)
-      : 'the response status was not success';
-    throw new Error(`Leapwork trigger was not successful: ${apiMessage}`);
-  }
-
-  return body;
+    let response;
+    try {
+        response = await fetchImpl(url, {
+            method: 'POST',
+            headers: {
+                'x-trigger-secret': triggerSecret,
+            },
+            signal: AbortSignal.timeout(timeoutMs),
+        });
+    }
+    catch (error) {
+        if (isTimeoutError(error)) {
+            throw new Error(`Leapwork trigger request timed out after ${timeoutMs / 1000} seconds.`);
+        }
+        const detail = redact(errorText(error, 'Unknown network error'), triggerSecret);
+        throw new Error(`Failed to reach the Leapwork trigger URL: ${detail}`);
+    }
+    let rawBody = '';
+    try {
+        rawBody = await response.text();
+    }
+    catch (error) {
+        const detail = redact(errorText(error, 'could not read the response body'), triggerSecret);
+        throw new Error(`Leapwork trigger response could not be read: ${detail}`);
+    }
+    const safeExcerpt = excerpt(redact(rawBody, triggerSecret));
+    if (!response.ok) {
+        const detail = safeExcerpt ? ` Response: ${safeExcerpt}` : '';
+        throw new Error(`Leapwork trigger failed with HTTP ${response.status}.${detail}`);
+    }
+    let body;
+    try {
+        body = JSON.parse(rawBody);
+    }
+    catch {
+        const detail = safeExcerpt ? ` Response: ${safeExcerpt}` : '';
+        throw new Error(`Leapwork trigger returned invalid JSON.${detail}`);
+    }
+    if (!isRecord(body) || body.status !== 'success') {
+        const apiMessage = isRecord(body) && typeof body.message === 'string'
+            ? redact(body.message, triggerSecret)
+            : 'the response status was not success';
+        throw new Error(`Leapwork trigger was not successful: ${apiMessage}`);
+    }
+    return body;
 }
-
-module.exports = {
-  REQUEST_TIMEOUT_MS,
-  redact,
-  validateTriggerUrl,
-  triggerRunlist,
-};
 
 
 /***/ }),
@@ -32225,7 +32255,7 @@ module.exports = require("util");
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module is referenced by other modules so it can't be inlined
-/******/ 	var __webpack_exports__ = __nccwpck_require__(5105);
+/******/ 	var __webpack_exports__ = __nccwpck_require__(9407);
 /******/ 	module.exports = __webpack_exports__;
 /******/ 	
 /******/ })()

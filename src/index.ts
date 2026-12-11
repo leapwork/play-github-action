@@ -1,14 +1,14 @@
-const core = require('@actions/core');
-const { triggerRunlist } = require('./trigger');
+import * as core from '@actions/core';
+import { triggerRunlist } from './trigger';
 
-function asOutput(value) {
+function asOutput(value: unknown): string {
   if (value === undefined || value === null) {
     return '';
   }
   return String(value);
 }
 
-async function run() {
+export async function run(): Promise<void> {
   try {
     const triggerUrl = core.getInput('trigger-url', { required: true });
     const triggerSecret = core.getInput('trigger-secret', { required: true });
@@ -25,14 +25,12 @@ async function run() {
     core.setOutput('response', JSON.stringify(body));
 
     core.info(`Triggered runlist "${runlistName}" (run ID: ${runId}).`);
-  } catch (error) {
-    const message = error && error.message ? error.message : 'Leapwork trigger failed.';
+  } catch (error: unknown) {
+    const message = error instanceof Error && error.message
+      ? error.message
+      : 'Leapwork trigger failed.';
     core.setFailed(message);
   }
 }
 
-run();
-
-module.exports = {
-  run,
-};
+void run();

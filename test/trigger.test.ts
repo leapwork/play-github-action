@@ -1,11 +1,35 @@
-const assert = require('node:assert/strict');
-const { describe, it } = require('node:test');
-const { triggerRunlist } = require('../src/trigger');
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  triggerRunlist,
+  type TriggerFetch,
+  type TriggerHttpResponse,
+  type TriggerOptions,
+} from '../src/trigger';
 
 const TRIGGER_URL = 'https://example.test/trigger';
 const TRIGGER_SECRET = 'test-trigger-secret';
 
-function successPayload() {
+interface SuccessPayload {
+  status: 'success';
+  message: string;
+  ownerAssetType: string;
+  ownerAssetId: number;
+  ownerAssetName: string;
+  triggerRegistrationId: number;
+  triggerRunLogId: number;
+  runId: string;
+  agentTaskId: null;
+}
+
+interface FetchCall {
+  url: string;
+  options: RequestInit;
+}
+
+type MockResult = TriggerHttpResponse | Error | (() => TriggerHttpResponse | Promise<TriggerHttpResponse>);
+
+function successPayload(): SuccessPayload {
   return {
     status: 'success',
     message: 'Runlist was triggered to run.',
@@ -19,19 +43,19 @@ function successPayload() {
   };
 }
 
-function jsonResponse(status, body) {
+function jsonResponse(status: number, body: unknown): TriggerHttpResponse {
   return {
     ok: status >= 200 && status < 300,
     status,
-    async text() {
+    async text(): Promise<string> {
       return typeof body === 'string' ? body : JSON.stringify(body);
     },
   };
 }
 
-function mockFetch(result) {
-  const calls = [];
-  const fetchImpl = async (url, options) => {
+function mockFetch(result: MockResult): { fetchImpl: TriggerFetch; calls: FetchCall[] } {
+  const calls: FetchCall[] = [];
+  const fetchImpl: TriggerFetch = async (url, options) => {
     calls.push({ url, options });
     if (typeof result === 'function') {
       return result();
@@ -44,10 +68,16 @@ function mockFetch(result) {
   return { fetchImpl, calls };
 }
 
-async function expectFailure(options, assertion) {
+async function expectFailure(
+  options: TriggerOptions,
+  assertion: (error: Error) => void,
+): Promise<void> {
   await assert.rejects(
     () => triggerRunlist(TRIGGER_URL, TRIGGER_SECRET, options),
-    (error) => {
+    (error: unknown) => {
+      if (!(error instanceof Error)) {
+        return false;
+      }
       assertion(error);
       assert.equal(error.message.includes(TRIGGER_SECRET), false);
       assert.equal(error.message.includes('x-trigger-secret'), false);

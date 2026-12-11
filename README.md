@@ -26,7 +26,7 @@ The Action fails on a network error, a request timeout (30 seconds), a non-2xx r
 
 ## Example workflow
 
-Create `.github/workflows/play.yml` in the repository that should trigger the runlist. Replace `YOUR_ORG/YOUR_ACTION_REPO` with the Action repository and pin a released tag such as `@v1`.
+After this Action is published with the `v1` tag, copy [examples/play.yml](examples/play.yml) into the consuming repository as `.github/workflows/play.yml`. That sample pins `leapwork/play-github-action@v1`.
 
 ```yaml
 name: Run Leapwork tests
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger runlist
-        uses: YOUR_ORG/YOUR_ACTION_REPO@v1
+        uses: leapwork/play-github-action@v1
         id: play
         with:
           trigger-url: ${{ vars.PLAY_TRIGGER_URL }}
@@ -70,9 +70,9 @@ npm test
 npm run build
 ```
 
-`npm test` uses Node's built-in test runner and a mocked `fetch`. Tests do not call Leapwork.
+`npm test` typechecks the TypeScript sources and runs the unit tests with a mocked `fetch`. Tests do not call Leapwork.
 
-`npm run build` bundles `src/index.js` and `@actions/core` into `dist/index.js` with `@vercel/ncc`. Commit `dist/index.js`. GitHub runs the Action from that file and does not run `npm install` on the runner.
+`npm run build` bundles `src/index.ts` and `@actions/core` into `dist/index.js` with `@vercel/ncc`. Commit `dist/index.js`. GitHub runs the Action from that file and does not compile TypeScript on the runner.
 
 ## Release tagging
 
@@ -80,7 +80,7 @@ After the Action has been tested from a private repository:
 
 1. Make the Action repository public when you are ready for other repositories or the Marketplace to use it.
 2. Tag a release commit, for example `v1.0.0`, and publish a GitHub Release for that tag.
-3. Also maintain a movable major tag `v1` that points at the newest `v1.x.x` release. Consumers can then pin `YOUR_ORG/YOUR_ACTION_REPO@v1`.
+3. Also maintain a movable major tag `v1` that points at the newest `v1.x.x` release. Consumers can then pin `leapwork/play-github-action@v1`.
 
 Move `v1` forward when you publish a later `v1` release. Do not force-push other tags. Create a new major tag, such as `v2`, only for a breaking change, and point it at the matching `v2.x.x` release.
 

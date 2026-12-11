@@ -1,0 +1,25 @@
+# Copy this file into the consuming repository as .github/workflows/play.yml
+# after leapwork/play-github-action has a published v1 release.
+# Set PLAY_TRIGGER_URL and PLAY_TRIGGER_SECRET in that repository.
+# Do not commit a real trigger secret.
+
+name: Run Leapwork tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  trigger-play:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger runlist
+        uses: leapwork/play-github-action@v1
+        id: play
+        with:
+          trigger-url: ${{ vars.PLAY_TRIGGER_URL }}
+          trigger-secret: ${{ secrets.PLAY_TRIGGER_SECRET }}
+
+      - name: Show run details
+        run: |
+          echo "Run ID: ${{ steps.play.outputs.run-id }}"
+          echo "Runlist: ${{ steps.play.outputs.runlist-name }}"
