@@ -1,0 +1,27 @@
+name: Trigger Leapwork Play Runlist
+description: Trigger a Leapwork Play runlist and return the run ID
+branding:
+  icon: play-circle
+  color: blue
+
+inputs:
+  trigger-url:
+    description: HTTPS URL that triggers the Leapwork Play runlist
+    required: true
+  trigger-secret:
+    description: Value sent in the x-trigger-secret request header
+    required: true
+
+outputs:
+  run-id:
+    description: Run ID returned by Leapwork (runId)
+  run-log-id:
+    description: Trigger run log ID returned by Leapwork (triggerRunLogId)
+  runlist-name:
+    description: Name of the triggered runlist (ownerAssetName)
+  response:
+    description: Full JSON response body
+
+runs:
+  using: node20
+  main: dist/index.js

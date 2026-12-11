@@ -1,7 +1,25 @@
 {
-    "name": "play-github-action",
-    "version": "1.0.0",
-    "private": false,
-    "description": "GitHub Action to trigger a Leapwork Play runlist",
-    "license": "MIT"
+  "name": "play-github-action",
+  "version": "1.0.0",
+  "private": false,
+  "description": "GitHub Action to trigger a Leapwork Play runlist",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "ncc build src/index.js -o dist",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1"
+  },
+  "devDependencies": {
+    "@vercel/ncc": "^0.38.4"
+  },
+  "overrides": {
+    "undici": "6.29.2",
+    "@fastify/busboy": "3.2.7"
   }
+}
